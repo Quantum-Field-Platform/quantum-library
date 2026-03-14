@@ -1,0 +1,9 @@
+{
+  "serverName": "QuantumSecureGateway",
+  "logger": {
+    "level": "info",
+    "logDir": "/var/log/",
+    "maxSize": 5242880,
+    "maxFiles": 3
+  }
+}
