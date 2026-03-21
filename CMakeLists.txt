@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 project(quantum-lib
-        VERSION 1.0.0
+        VERSION 1.0.1
         LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -16,18 +16,27 @@ configure_file(
 )
 
 add_library(quantum SHARED
+        # Headers
         include/quantum/server/server.hpp
         include/quantum/logger.hpp
         include/quantum/config.hpp
         include/quantum/server/status.hpp
-        src/config.cpp
         include/quantum/constants.hpp
         include/quantum/system.hpp
+        include/quantum/security/password_verifier.hpp
+
+        # Sources
+        src/config.cpp
+        src/logger.cpp
+        src/system.cpp
+        src/security/password_verifier.cpp
+        src/server/server.cpp
+        src/server/status.cpp
 )
 
-target_link_libraries(quantum PUBLIC
-        spdlog::spdlog
-        nlohmann_json::nlohmann_json
+set_target_properties(quantum PROPERTIES
+        OUTPUT_NAME "quantum"
+        EXPORT_NAME quantum
 )
 
 target_include_directories(quantum PUBLIC
@@ -36,9 +45,14 @@ target_include_directories(quantum PUBLIC
         $<INSTALL_INTERFACE:include>
 )
 
-set_target_properties(quantum PROPERTIES OUTPUT_NAME "quantum")
+target_link_libraries(quantum PUBLIC
+        crypt
+        spdlog::spdlog
+        nlohmann_json::nlohmann_json
+)
 
-# --- Installation ---
+include(CMakePackageConfigHelpers)
+set(CONFIG_INSTALL_DIR lib/cmake/quantum)
 
 install(TARGETS quantum
         EXPORT quantum-targets
@@ -52,11 +66,31 @@ install(DIRECTORY include/quantum/
         FILES_MATCHING PATTERN "*.hpp"
 )
 
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/generated/quantum/version.hpp
-        DESTINATION include/quantum)
+install(FILES
+        ${CMAKE_CURRENT_BINARY_DIR}/generated/quantum/version.hpp
+        DESTINATION include/quantum
+)
 
 install(EXPORT quantum-targets
-        FILE quantumConfig.cmake
+        FILE quantum-targets.cmake
         NAMESPACE quantum::
-        DESTINATION lib/cmake/quantum
+        DESTINATION ${CONFIG_INSTALL_DIR}
+)
+
+configure_package_config_file(
+        ${CMAKE_CURRENT_SOURCE_DIR}/cmake/quantumConfig.cmake.in
+        ${CMAKE_CURRENT_BINARY_DIR}/quantumConfig.cmake
+        INSTALL_DESTINATION ${CONFIG_INSTALL_DIR}
+)
+
+write_basic_package_version_file(
+        ${CMAKE_CURRENT_BINARY_DIR}/quantumConfigVersion.cmake
+        VERSION ${PROJECT_VERSION}
+        COMPATIBILITY AnyNewerVersion
+)
+
+install(FILES
+        ${CMAKE_CURRENT_BINARY_DIR}/quantumConfig.cmake
+        ${CMAKE_CURRENT_BINARY_DIR}/quantumConfigVersion.cmake
+        DESTINATION ${CONFIG_INSTALL_DIR}
 )

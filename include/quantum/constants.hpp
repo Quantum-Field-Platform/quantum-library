@@ -3,7 +3,6 @@
 
 namespace quantum
 {
-    //logger
     const std::string SERVER_NAME_URL = "serverName";
     const std::string SERVER_NAME_DEFAULT = "QuantumServer";
     const std::string LOG_LEVEL_URL = "logger/level";
