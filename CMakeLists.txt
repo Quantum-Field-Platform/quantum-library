@@ -1,13 +1,14 @@
 cmake_minimum_required(VERSION 3.10)
 
 project(quantum-lib
-        VERSION 1.0.1
+        VERSION 1.0.2
         LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(spdlog REQUIRED)
+find_package(Poco REQUIRED COMPONENTS Net NetSSL Crypto Util Foundation)
 find_package(nlohmann_json REQUIRED)
 
 configure_file(
@@ -32,6 +33,11 @@ add_library(quantum SHARED
         src/security/password_verifier.cpp
         src/server/server.cpp
         src/server/status.cpp
+        include/quantum/server/reqres.hpp
+        include/quantum/server/factory.hpp
+        include/quantum/server/reqres/rest_https_server.hpp
+        src/server/reqres/rest_https_server.cpp
+        include/quantum/server/reqres/handler_factory.hpp
 )
 
 set_target_properties(quantum PROPERTIES
@@ -48,6 +54,11 @@ target_include_directories(quantum PUBLIC
 target_link_libraries(quantum PUBLIC
         crypt
         spdlog::spdlog
+        Poco::NetSSL
+        Poco::Net
+        Poco::Crypto
+        Poco::Util
+        Poco::Foundation
         nlohmann_json::nlohmann_json
 )
 

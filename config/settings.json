@@ -1,8 +1,32 @@
 {
-  "serverName": "QuantumSecureGateway",
+  "serverName": "PhotonInternalEngine",
+  "serverType": "REST_HTTPS",
+  "network": {
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "resilience": {
+    "connectionTimeoutMs": 5000,
+    "requestTimeoutMs": 30000,
+    "keepAliveTimeoutS": 60,
+    "maxRetries": 3,
+    "retryDelayMs": 1000,
+    "circuitBreakerThreshold": 5
+  },
+  "auth": {
+    "enabled": true,
+    "method": "BASIC",
+    "credentials": [
+      {
+        "username": "admin",
+        "passwordHash": "$6$salt$wNKVlc7RrE17txVbfacu1V/9U6erN5BrTygCp84.dABIAjIc3M6WphqanZcvH1RT1oHAkIn/HAZLR6vLLbU0G1",
+        "role": "admin"
+      }
+    ]
+  },
   "logger": {
     "level": "info",
-    "logDir": "/var/log/",
+    "logDir": "/var/log/photon/",
     "maxSize": 5242880,
     "maxFiles": 3
   }
